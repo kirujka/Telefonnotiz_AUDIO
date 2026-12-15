@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Telefonnotiz — с аудио</title>
+<style>
+:root{--bg:#faf9f7;--card:#fff;--fg:#1c1c1c;--muted:#666;--line:#e3e0da;--acc:#0f766e;--acc-bg:#e6f4f2;
+  --bes:#b42318;--bes-bg:#fdecea;--buc:#1d4ed8;--buc-bg:#e8eefc;--ang:#a15c00;--ang-bg:#fdf1de;--var:#fff3b0}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1e1e1e;--fg:#ececec;--muted:#a3a3a3;--line:#333;--acc:#2dd4bf;--acc-bg:#11302c;
+  --bes:#f87171;--bes-bg:#3a1a18;--buc:#93b4ff;--buc-bg:#1a2340;--ang:#f5b451;--ang-bg:#3a2a12;--var:#5a4d00}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:18px 16px 80px}
+h1{font-size:22px;margin:0 0 2px}h1 .ver{font-size:12px;font-weight:700;background:var(--acc-bg);color:var(--acc);padding:2px 8px;border-radius:5px;vertical-align:3px}
+h2{font-size:17px;margin:20px 0 8px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.tab{flex:0 0 auto;font:inherit;font-size:14.5px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg);cursor:pointer;min-height:44px}
+.tab.on{border-color:var(--acc);color:var(--acc);font-weight:600;background:var(--acc-bg)}
+.hidden{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.muted{color:var(--muted);font-size:14px}
+.t{display:inline-block;font-weight:700;font-size:13px;padding:1px 8px;border-radius:6px}
+.t.Beschwerde{color:var(--bes);background:var(--bes-bg)}.t.Buchung{color:var(--buc);background:var(--buc-bg)}.t.Angebot{color:var(--ang);background:var(--ang-bg)}
+.step{display:flex;gap:10px;margin:6px 0}.step .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sig ul{margin:6px 0 0;padding-left:18px}.sig li{margin:2px 0}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:13px;color:var(--muted);font-weight:600}
+.var{background:var(--var);border-radius:3px;padding:0 2px}
+.formel{font-size:18px;font-weight:700;text-align:center;padding:10px;border:2px dashed var(--acc);border-radius:10px;margin:8px 0}
+.ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.chip{font:inherit;font-size:14px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;min-height:36px}
+.chip.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+.q,select,textarea,input.f{width:100%;max-width:420px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+select{max-width:100%;min-height:44px}
+.wt td.de{font-weight:600;width:48%}.wt tr.gt td{font-weight:700;color:var(--acc);border-bottom:none;padding-top:14px}
+td.cov{color:transparent;background:repeating-linear-gradient(45deg,var(--line),var(--line) 4px,transparent 4px,transparent 8px);cursor:pointer;border-radius:4px}
+.quiz .txt{font-size:17px;margin:8px 0 12px}.quiz .btns{display:flex;gap:8px;flex-wrap:wrap}
+.quiz button.a{font:inherit;font-weight:600;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;min-height:44px}
+.res{margin-top:12px;padding:10px 12px;border-radius:9px}.res.ok{background:var(--acc-bg)}.res.no{background:var(--bes-bg)}
+.btn{font:inherit;font-size:14px;padding:9px 14px;border-radius:9px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;min-height:44px}
+.btn2{font:inherit;font-size:14px;padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;min-height:44px}
+.th h3{margin:0 0 4px;font-size:17px}.notiz{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;background:var(--acc-bg);border-radius:8px;padding:8px 10px;margin:8px 0}
+.falle{border-left:3px solid var(--bes);padding:4px 10px;margin-top:8px;font-size:14.5px}
+.au{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}
+.ar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin:6px 0}
+.ar .l{grid-column:1/-1;font-size:14px;font-weight:600}
+audio{width:100%;height:40px}
+.sk{font:inherit;font-size:14px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer}
+details.tx summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:36px;display:flex;align-items:center}
+details.tx p{margin:4px 0 8px;font-size:15px}
+.fld{margin:10px 0}.fld label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+textarea{max-width:100%;min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mine{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;background:light-dark(#eef3fb,#17202c);border-radius:8px;padding:8px 10px;margin:8px 0}
+@media(max-width:640px){.grid3,.cmp{grid-template-columns:1fr}td,th{font-size:14px}}
+@media print{
+ @page{size:A4;margin:7mm 8mm}
+ :root{--bg:#fff;--card:#fff;--fg:#000;--muted:#333;--line:#bbb;--acc:#000;--acc-bg:#eee;--bes:#000;--bes-bg:#fff;--buc:#000;--buc-bg:#fff;--ang:#000;--ang-bg:#fff;--var:#fff}
+ body{font-size:9.6pt;line-height:1.2}.wrap{max-width:none;padding:0}
+ h1 .ver,.sub,.tabs,.noprint,section:not(#blatt){display:none!important}
+ section#blatt{display:block!important}
+ .card{border:1px solid #888;padding:5px 8px;margin-bottom:5px;border-radius:5px;break-inside:avoid}
+ h2{font-size:11.5pt;margin:6px 0 3px}td,th{font-size:9.6pt;padding:1.5px 5px!important}.t{border:1px solid #000;font-size:9pt;padding:0 4px}
+ .grid3{grid-template-columns:repeat(3,1fr);gap:5px}.sig li{margin:0}.sig ul{margin:2px 0 0;padding-left:14px}
+ td div.muted{display:inline;margin-left:4px}td div.muted::before{content:"— "}
+ .formel{font-size:11pt;padding:4px;margin:4px 0}.step{margin:2px 0}.step .n{background:#000;width:18px;height:18px;flex-basis:18px;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Telefonnotiz <span class="ver" id="ver"></span></h1>
+<p class="sub">Hören und Schreiben 41–45 · 9 реальных тем · 18 аудиозаписей · тип звонка = 3 балла (Hören) · Zu erledigen = 1 балл</p>
+<div class="tabs">
+ <button class="tab on" data-t="blatt">Лист</button>
+ <button class="tab" data-t="diktat">Слушать и записать</button>
+ <button class="tab" data-t="themen">9 тем + аудио</button>
+ <button class="tab" data-t="quiz">Тренажёр типа</button>
+ <button class="tab" data-t="woerter">Слова</button>
+</div>
+
+<section id="blatt">
+ <div class="noprint ctrl"><button class="btn" onclick="window.print()">Печать — одна страница</button></div>
+ <div id="blattBody"></div>
+</section>
+<section id="diktat" class="hidden">
+ <p class="muted">Как на экзамене: выберите запись, послушайте <b>один раз</b>, не глядя в текст, и заполните бланк. Потом нажмите «Проверить» — откроется текст записи и ключ.</p>
+ <div class="ctrl"><select id="dsel" aria-label="Запись"></select></div>
+ <div class="ctrl"><label class="muted">Скорость <select id="spd" style="width:auto;min-height:40px"><option value="0.8">0,8×</option><option value="0.9">0,9×</option><option value="1" selected>1×</option></select></label>
+  <button class="btn2" id="drnd">Случайная запись</button></div>
+ <div class="card" id="dBody"></div>
+</section>
+<section id="themen" class="hidden"><div id="themenBody"></div></section>
+<section id="quiz" class="hidden">
+ <p class="muted">Отрывок из реального звонка → выбери тип. Главное: КТО звонит и о чём — о прошлом заказе или о будущем.</p>
+ <div class="card quiz" id="quizBody"></div>
+</section>
+<section id="woerter" class="hidden">
+ <div class="ctrl"><input class="q" id="wq" type="search" placeholder="поиск"></div>
+ <div class="ctrl"><span class="muted">Закрыть:</span>
+  <button class="chip on" data-h="none">ничего</button><button class="chip" data-h="ru">русский</button><button class="chip" data-h="de">немецкий</button>
+  <span class="muted">· нажми на закрытую клетку — откроется</span></div>
+ <table class="wt" id="wBody"></table>
+</section>
+</div>
+
+<script src="tn_data.js?v=1.1"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mark=s=>esc(s).replace(/⟦/g,'<span class="var">').replace(/⟧/g,'</span>');
+const T=t=>`<span class="t ${t}">${t}</span>`;
+$('#ver').textContent='v'+VERSION;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+ ['blatt','diktat','themen','quiz','woerter'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==b.dataset.t));
+ for(const a of document.querySelectorAll('audio'))a.pause(); window.scrollTo(0,0);});
+let spd=1;try{spd=+localStorage.getItem('tnspd')||1}catch(e){}
+$('#spd').value=String(spd);
+$('#spd').onchange=e=>{spd=+e.target.value;try{localStorage.setItem('tnspd',spd)}catch(_){}for(const a of document.querySelectorAll('audio'))a.playbackRate=spd};
+document.addEventListener('play',e=>{if(e.target.tagName!=='AUDIO')return;e.target.playbackRate=spd;for(const a of document.querySelectorAll('audio'))if(a!==e.target)a.pause()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('.sk');if(!b)return;const a=b.parentElement.querySelector('audio');if(a)a.currentTime=Math.max(0,a.currentTime-10)});
+const player=r=>`<div class="ar"><span class="l">${esc(r.lbl)}</span><audio controls preload="none" src="a/${r.id}.mp3"></audio><button class="sk" aria-label="Назад 10 секунд">−10 с</button></div>`;
+const txt=r=>`<details class="tx"><summary>Текст этой записи (DE)</summary><p>${esc(r.text)}</p></details>`;
+
+/* ЛИСТ */
+$('#blattBody').innerHTML=`
+<h2>1 · Тип звонка (41) — два вопроса</h2>
+<div class="card">
+ <div class="step"><div class="n">1</div><div><b>Кто звонит?</b> Фирма, которая НАМ продаёт / чинит (прокат, поставщик, мастерская), и называет цену или варианты → ${T('Angebot')}. Звонит НАШ клиент → вопрос 2.</div></div>
+ <div class="step"><div class="n">2</div><div><b>Прошлое или будущее?</b> Заказ уже был, и что-то не так (не пришло, мало, много, разбито) → ${T('Beschwerde')}. Хочет стол / дату на будущее → ${T('Buchung')}.</div></div>
+ <div class="muted" style="margin-top:4px">Проверка: <b>кто ошибся? Мы → Beschwerde.</b> «Пришлите недостающее» — это исправление нашей ошибки, не дозаказ.</div>
+</div>
+<div class="grid3">${SIGNALE.map(s=>`<div class="card sig">${T(s.typ)}<div class="muted">${esc(s.wer)}</div><ul>${s.de.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+<div class="card"><b>Ловушки</b><table>${FALLEN.map(f=>`<tr><td style="width:36%"><b>${esc(f.a)}</b></td><td>${esc(f.b)}</td></tr>`).join('')}</table></div>
+<h2>2 · Zu erledigen (45) — одна формула</h2>
+<div class="formel">Zurückrufen: [что сделать — глагол в конце] + срок</div>
+<div class="muted" style="margin-bottom:6px">Берёшь из ПОСЛЕДНЕЙ фразы звонка: «Bitte rufen Sie mich zurück, um … zu bestätigen» → «Zurückrufen: … bestätigen». Без und, без ich / wir. Срок пиши: dringend · bis morgen · bis 12 Uhr.</div>
+<div class="card"><table><tr><th>тема</th><th>тип</th><th>Zu erledigen</th></tr>${THEMEN.map(t=>`<tr><td>${esc(t.titel)} <span class="muted">${t.freq}×</span></td><td>${T(t.typ)}</td><td><b>${esc(t.erl)}</b><div class="muted">${esc(t.erl_ru)}</div></td></tr>`).join('')}</table></div>
+<div class="muted">Записка (44): 3–5 строк, в каждой один факт, без артиклей, числа цифрами. Имя — буква в букву (ß, Doppel-F).</div>`;
+
+/* СЛУШАТЬ И ЗАПИСАТЬ */
+const REC=[];THEMEN.forEach(t=>(AUD[t.n]||[]).forEach(r=>REC.push({t,r})));
+$('#dsel').innerHTML=THEMEN.map(t=>`<optgroup label="${t.n}. ${esc(t.titel)}">${(AUD[t.n]||[]).map(r=>`<option value="${r.id}">${esc(r.lbl)}</option>`).join('')}</optgroup>`).join('');
+let blind=false;
+function showD(id){const x=REC.find(z=>z.r.id===id)||REC[0];$('#dsel').value=x.r.id;
+ $('#dsel').style.visibility=blind?'hidden':'';
+ $('#dBody').innerHTML=`${blind?'<div class="muted">Тема скрыта — узнайте её по записи.</div>':`<div class="muted">${x.t.n}. ${esc(x.t.titel)} · ${esc(x.t.ru)}</div>`}
+ ${player({id:x.r.id,lbl:'Запись'})}
+ <div class="fld"><label>41 · Тип звонка</label><select id="f41" style="max-width:260px"><option value="">— выберите —</option><option>Angebot</option><option>Beschwerde</option><option>Buchung</option></select></div>
+ <div class="fld"><label>42 · Name</label><input class="f" id="f42" autocomplete="off"></div>
+ <div class="fld"><label>43 · Telefonnummer</label><input class="f" id="f43" inputmode="tel" autocomplete="off"></div>
+ <div class="fld"><label>44 · Weitere Informationen</label><textarea id="f44" placeholder="– …&#10;– …&#10;– …"></textarea></div>
+ <div class="fld"><label>45 · Zu erledigen</label><input class="f" id="f45" autocomplete="off"></div>
+ <button class="btn" id="chk">Проверить</button><div id="dRes"></div>`;
+ $('#chk').onclick=()=>{const v=k=>$('#'+k).value.trim();const ok=v('f41')===x.t.typ;
+  $('#dRes').innerHTML=`<div class="res ${ok?'ok':'no'}">41: ${v('f41')?esc(v('f41')):'—'} → ${ok?'верно':'нужно'} ${T(x.t.typ)} <span class="muted">(3 балла)</span></div>
+  <div class="cmp"><div><b>Ваш бланк</b><div class="mine">Name: ${esc(v('f42'))}\nTel.: ${esc(v('f43'))}\n${esc(v('f44'))}\nZu erledigen: ${esc(v('f45'))}</div></div>
+  <div><b>Ключ темы</b> <span class="muted">(цифры и имя в вашей записи могут отличаться — сверяйте с текстом ниже)</span><div class="notiz"><b>${x.t.typ}</b><br>${x.t.notiz.map(s=>'– '+esc(s)).join('<br>')}<br><b>Zu erledigen:</b> ${esc(x.t.erl)}</div></div></div>
+  <div class="card" style="margin-top:10px"><b>Текст этой записи</b> <span class="muted">— найдите имя по буквам, номер и 3–5 фактов</span><p>${esc(x.r.text)}</p></div>
+  <div class="falle">⚠ ${esc(x.t.falle)}</div>`;$('#dRes').scrollIntoView({behavior:'smooth',block:'start'})};
+}
+$('#dsel').onchange=e=>{blind=false;showD(e.target.value)};
+$('#drnd').onclick=()=>{blind=true;showD(REC[Math.random()*REC.length|0].r.id)};
+showD(REC[0].r.id);
+
+/* 9 ТЕМ */
+$('#themenBody').innerHTML='<p class="muted"><span class="var">Выделено</span> — слова, по которым узнаёшь тип звонка. Под каждой темой — все записи из архива группы.</p>'+THEMEN.map(t=>`<div class="card th">
+ <h3>${t.n}. ${esc(t.titel)} ${T(t.typ)} <span class="muted">· ${esc(t.ru)} · ${t.freq} из 55 экзаменов</span></h3>
+ <div>${mark(t.text)}</div>
+ <div class="muted" style="margin-top:6px"><b>telc меняет:</b> ${esc(t.aendern)}</div>
+ <div class="notiz"><b>${t.typ}</b><br>${t.notiz.map(x=>'– '+esc(x)).join('<br>')}<br><b>Zu erledigen:</b> ${esc(t.erl)}</div>
+ <div class="falle">⚠ ${esc(t.falle)}</div>
+ <div class="au"><b>Аудио (${(AUD[t.n]||[]).length})</b>${(AUD[t.n]||[]).map(r=>player(r)+txt(r)).join('')}</div></div>`).join('');
+
+/* ТРЕНАЖЁР */
+let order=[],qi=0,right=0,done=0;
+function shuffle(){ order=QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5); qi=0; right=0; done=0; showQ(); }
+function showQ(){ if(qi>=order.length){ $('#quizBody').innerHTML=`<div class="txt"><b>Готово: ${right} из ${done}</b></div><button class="btn" onclick="shuffle()">Ещё раз</button>`; return; }
+ const q=QUIZ[order[qi]];
+ $('#quizBody').innerHTML=`<div class="muted">${qi+1} / ${order.length} · верно ${right}</div><div class="txt">«${esc(q.de)}»</div>
+  <div class="btns">${['Angebot','Beschwerde','Buchung'].map(a=>`<button class="a" data-a="${a}">${a}</button>`).join('')}</div><div id="res"></div>`;
+ document.querySelectorAll('.quiz button.a').forEach(b=>b.onclick=()=>{ if($('#res').innerHTML) return; const ok=b.dataset.a===q.typ; done++; if(ok) right++;
+  $('#res').innerHTML=`<div class="res ${ok?'ok':'no'}">${ok?'Верно':'Нет'} — ${T(q.typ)} ${esc(q.warum)}</div><div style="margin-top:10px"><button class="btn" id="nx">Дальше</button></div>`;
+  $('#nx').onclick=()=>{qi++;showQ();}; });
+}
+shuffle();
+
+/* СЛОВА */
+let wHide='none';
+function renderW(){ const q=($('#wq').value||'').trim().toLowerCase();
+ $('#wBody').innerHTML=WOERTER.map(g=>{ const it=g.items.filter(x=>!q||(x.de+' '+x.ru).toLowerCase().includes(q)); if(!it.length) return '';
+  return `<tr class="gt"><td colspan="2">${esc(g.t)}</td></tr>`+it.map(x=>`<tr><td class="de">${esc(x.de)}</td><td class="ru">${esc(x.ru)}</td></tr>`).join(''); }).join('');
+ applyHide(); }
+function applyHide(){ document.querySelectorAll('#wBody td.de,#wBody td.ru').forEach(td=>{ const c=(wHide==='ru'&&td.classList.contains('ru'))||(wHide==='de'&&td.classList.contains('de')); td.classList.toggle('cov',c); td.onclick=c?()=>td.classList.remove('cov'):null; }); }
+$('#wq').oninput=renderW;
+document.querySelectorAll('[data-h]').forEach(c=>c.onclick=()=>{wHide=c.dataset.h;document.querySelectorAll('[data-h]').forEach(x=>x.classList.toggle('on',x===c));applyHide();});
+renderW();
+if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+</script>
+</body>
+</html>
